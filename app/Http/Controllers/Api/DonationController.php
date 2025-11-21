@@ -38,7 +38,7 @@ class DonationController extends Controller
             'donation' => $donation
         ], 201);
     }
-
+ 
     public function uploadProof(Request $request, Donation $donation)
     {
         $request->validate([
