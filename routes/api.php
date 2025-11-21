@@ -20,7 +20,17 @@ Route::post('/donations/{donation}/upload-proof', [ApiDonationController::class,
 Route::post('/register', [ApiAuthController::class, 'register']);
 Route::post('/login', [ApiAuthController::class, 'login']);
 
+use App\Http\Controllers\Api\AdminController as ApiAdminController;
+
 Route::middleware('auth:sanctum')->group(function () {
+
+    Route::prefix('admin')->group(function () {
+        Route::apiResource('projects', ApiAdminController::class)->except(['create', 'edit']);
+        Route::get('donations', [ApiAdminController::class, 'indexDonations']);
+        Route::get('donations/{id}', [ApiAdminController::class, 'showDonation']);
+        Route::put('donations/{id}/status', [ApiAdminController::class, 'updateDonationStatus']);
+        Route::get('dashboard-stats', [ApiAdminController::class, 'dashboardStats']);
+    });
     Route::post('/logout', [ApiAuthController::class, 'logout']);
     Route::get('/user', [ApiAuthController::class, 'user']);
     Route::put('/user', [ApiAuthController::class, 'updateProfile']);
