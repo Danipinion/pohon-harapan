@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\PohonHarapanApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class AdminController extends Controller
 {
@@ -48,10 +49,25 @@ class AdminController extends Controller
     }
 
     // List Project
-    public function projects()
+    public function projects(Request $request)
     {
-        $response = $this->api->get('/admin/projects');
-        return view('admin.projects.index', ['projects' => $response->data ?? []]);
+        $page = $request->input('page', 1);
+        $response = $this->api->get('/admin/projects', ['page' => $page]);
+
+        $projects = [];
+
+        // Konversi JSON Pagination Backend ke Paginator Frontend
+        if (isset($response->data)) {
+            $projects = new LengthAwarePaginator(
+                $response->data,
+                $response->total,
+                $response->per_page,
+                $response->current_page,
+                ['path' => route('admin.projects.index')]
+            );
+        }
+
+        return view('admin.projects.index', ['projects' => $projects]);
     }
 
     // Form Create
@@ -64,7 +80,11 @@ class AdminController extends Controller
     public function store(Request $request)
     {
         // Kirim data ke API (Validation dilakukan di Backend juga, tapi baiknya validasi basic di sini)
-        $response = $this->api->post('/admin/projects', $request->all());
+        $response = $this->api->postMultipart(
+            '/admin/projects',
+            $request->except('image'), // Data text
+            ['image' => $request->file('image')] // Data file
+        );
 
         if (isset($response['project'])) {
             return redirect()->route('admin.projects.index')->with('success', 'Project berhasil dibuat!');

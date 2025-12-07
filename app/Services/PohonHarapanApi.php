@@ -63,4 +63,23 @@ class PohonHarapanApi
 
         return false;
     }
+    public function postMultipart($endpoint, $data = [], $files = [])
+    {
+        $request = Http::withHeaders($this->getHeaders())->asMultipart();
+
+        // Attach text fields
+        foreach ($data as $key => $value) {
+            $request->attach($key, $value);
+        }
+
+        // Attach files
+        foreach ($files as $key => $file) {
+            if ($file) {
+                $request->attach($key, file_get_contents($file->getRealPath()), $file->getClientOriginalName());
+            }
+        }
+
+        $response = $request->post($this->baseUrl . $endpoint);
+        return $response->json();
+    }
 }
