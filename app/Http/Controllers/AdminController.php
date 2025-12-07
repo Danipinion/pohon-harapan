@@ -105,9 +105,15 @@ class AdminController extends Controller
     // Form Edit
     public function edit($id)
     {
-        $response = $this->api->get("/admin/projects/{$id}");
+        $project = $this->api->get("/admin/projects/{$id}");
 
-        return view('admin.projects.edit', ['project' => $response]);
+        // Ambil history updates terpisah agar lebih rapi
+        $updates = $this->api->get("/admin/projects/{$id}/updates");
+
+        return view('admin.projects.edit', [
+            'project' => $project ?? null,
+            'updates' => $updates ?? []
+        ]);
     }
 
     // Proses Update
@@ -116,9 +122,18 @@ class AdminController extends Controller
         $response = $this->api->put("/admin/projects/{$id}", $request->all());
 
         if (isset($response['message'])) {
-            return redirect()->route('admin.projects.index')->with('success', 'Project berhasil diupdate!');
+            return redirect()->back()->with('success', 'Data proyek berhasil diperbarui.');
         }
-        return back()->with('error', 'Gagal update project.');
+        return back()->with('error', 'Gagal memperbarui data.');
+    }
+
+    public function storeUpdate(Request $request, $id)
+    {
+        $response = $this->api->post("/admin/projects/{$id}/updates", $request->all());
+        if (isset($response['message'])) {
+            return redirect()->back()->with('success', 'Kabar terbaru berhasil dipublikasikan!');
+        }
+        return back()->with('error', 'Gagal memposting kabar.');
     }
 
     // Proses Hapus (Soft Delete)
@@ -126,13 +141,6 @@ class AdminController extends Controller
     {
         $this->api->delete("/admin/projects/{$id}");
         return redirect()->route('admin.projects.index')->with('success', 'Project berhasil dihapus.');
-    }
-
-    // Proses Tambah Update Progress
-    public function storeUpdate(Request $request, $id)
-    {
-        $this->api->post("/admin/projects/{$id}/updates", $request->all());
-        return back()->with('success', 'Kabar terbaru berhasil ditambahkan!');
     }
 
     public function logout()

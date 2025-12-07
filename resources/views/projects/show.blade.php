@@ -54,56 +54,82 @@
                 </div>
 
                 {{-- Tab Navigasi (Cerita & Update) --}}
-                <div class="mb-6" x-data="{ tab: 'story' }">
-                    <div class="flex border-b border-slate-200 mb-6">
-                        <button @click="tab = 'story'"
-                            :class="{ 'border-emerald-600 text-emerald-700': tab === 'story', 'border-transparent text-slate-500 hover:text-slate-700': tab !== 'story' }"
-                            class="px-6 py-3 border-b-2 font-medium text-sm transition-colors focus:outline-none">
-                            Cerita Kampanye
+                <div class="mb-6" x-data="{ activeTab: 'story' }">
+
+                    {{-- Tab Navigasi --}}
+                    <div class="flex gap-8 border-b border-gray-200 mb-8">
+                        <button @click="activeTab = 'story'"
+                            :class="activeTab === 'story' ? 'border-green-600 text-green-700' :
+                                'border-transparent text-gray-500 hover:text-gray-700'"
+                            class="pb-4 text-lg font-bold border-b-2 transition-colors">
+                            Cerita Proyek
                         </button>
-                        <button @click="tab = 'updates'"
-                            :class="{ 'border-emerald-600 text-emerald-700': tab === 'updates', 'border-transparent text-slate-500 hover:text-slate-700': tab !== 'updates' }"
-                            class="px-6 py-3 border-b-2 font-medium text-sm transition-colors focus:outline-none flex items-center gap-2">
+                        <button @click="activeTab = 'updates'"
+                            :class="activeTab === 'updates' ? 'border-green-600 text-green-700' :
+                                'border-transparent text-gray-500 hover:text-gray-700'"
+                            class="pb-4 text-lg font-bold border-b-2 transition-colors flex items-center gap-2">
                             Kabar Terbaru
-                            @if (count($project->projectUpdates ?? []) > 0)
+                            @if (count($project->project_updates ?? []) > 0)
                                 <span
-                                    class="bg-slate-100 text-slate-600 py-0.5 px-2 rounded-full text-xs">{{ count($project->projectUpdates) }}</span>
+                                    class="bg-green-100 text-green-700 text-xs py-0.5 px-2 rounded-full">{{ count($project->project_updates) }}</span>
                             @endif
                         </button>
                     </div>
 
-                    {{-- Konten Cerita --}}
-                    <div x-show="tab === 'story'"
-                        class="prose prose-slate prose-lg max-w-none text-slate-600 leading-relaxed">
-                        {{-- Menggunakan {!! !!} karena body biasanya HTML dari Rich Text Editor --}}
-                        @if (is_array($project->body))
-                            {{-- Fallback jika body tersimpan sebagai array JSON --}}
-                            <p>{{ $project->short_description }}</p>
-                            <div class="bg-yellow-50 p-4 rounded-lg text-sm text-yellow-800 border border-yellow-200">
-                                Konten lengkap sedang dimuat...
-                            </div>
-                        @else
-                            {!! $project->body !!}
-                        @endif
+                    {{-- Konten Tab: Cerita --}}
+                    <div x-show="activeTab === 'story'" class="prose prose-lg prose-green max-w-none text-gray-600">
+                        {{-- Menggunakan Str::markdown jika teks plain, atau {!! !!} jika HTML dari Trix --}}
+                        {!! $project->body ?? $project->description !!}
                     </div>
 
-                    {{-- Konten Updates --}}
-                    <div x-show="tab === 'updates'" style="display: none;">
-                        @forelse($project->projectUpdates ?? [] as $update)
-                            <div class="relative pl-8 pb-8 border-l border-slate-200 last:border-0 last:pb-0">
-                                <div
-                                    class="absolute -left-1.5 top-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white ring-2 ring-emerald-100">
-                                </div>
-                                <span
-                                    class="text-xs text-slate-400 font-mono mb-1 block">{{ \Carbon\Carbon::parse($update->created_at)->format('d M Y') }}</span>
-                                <h3 class="text-lg font-bold text-slate-800 mb-2">{{ $update->title }}</h3>
-                                <p class="text-slate-600">{{ $update->content }}</p>
+                    {{-- Konten Tab: Kabar Terbaru (Timeline) --}}
+                    <div x-show="activeTab === 'updates'" style="display: none;">
+                        @if (isset($project->project_updates) && count($project->project_updates) > 0)
+                            <div
+                                class="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-linear-to-b before:from-transparent before:via-slate-300 before:to-transparent">
+
+                                @foreach ($project->project_updates as $update)
+                                    <div
+                                        class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                                        {{-- Icon Dot --}}
+                                        <div
+                                            class="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-slate-300 group-[.is-active]:bg-emerald-500 text-slate-500 group-[.is-active]:text-emerald-50 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                                            <svg class="fill-current" xmlns="http://www.w3.org/2000/svg" width="12"
+                                                height="10">
+                                                <path fill-rule="nonzero"
+                                                    d="M10.422 1.257 4.655 7.025 2.553 4.923A.916.916 0 0 0 1.257 6.22l2.75 2.75a.916.916 0 0 0 1.296 0l6.415-6.416a.916.916 0 0 0-1.296-1.296Z" />
+                                            </svg>
+                                        </div>
+
+                                        {{-- Card Content --}}
+                                        <div
+                                            class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                            <div class="flex items-center justify-between space-x-2 mb-1">
+                                                <div class="font-bold text-slate-900">{{ $update->title }}</div>
+                                                <time class="font-caveat font-medium text-emerald-500 text-sm">
+                                                    {{ \Carbon\Carbon::parse($update->created_at)->format('d M Y') }}
+                                                </time>
+                                            </div>
+                                            <div class="text-slate-500 text-sm prose prose-sm max-w-none">
+                                                {!! $update->content !!}
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+
                             </div>
-                        @empty
-                            <div class="text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                                <p class="text-slate-500 italic">Belum ada kabar terbaru dari mitra.</p>
+                        @else
+                            <div class="text-center py-12 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+                                <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <h3 class="text-gray-900 font-medium">Belum Ada Kabar</h3>
+                                <p class="text-gray-500 text-sm mt-1">Tim kami sedang bekerja keras di lapangan. Cek lagi
+                                    nanti!</p>
                             </div>
-                        @endforelse
+                        @endif
                     </div>
                 </div>
             </div>

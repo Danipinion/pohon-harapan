@@ -54,6 +54,7 @@ class ProjectController extends Controller
             'co2AbsorptionPerYear' => $data->co2AbsorptionPerYear ?? 0,
             'progressPercentage' => $data->progressPercentage ?? 0,
             'topDonors' => $data->topDonors ?? [],
+            'updates' => $data->project->project_updates ?? []
         ]);
     }
 
