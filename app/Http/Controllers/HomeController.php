@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Services\PohonHarapanApi;
 use Illuminate\Http\Request;
 
+use function Pest\Laravel\json;
+
 class HomeController extends Controller
 {
     protected $api;
@@ -17,23 +19,24 @@ class HomeController extends Controller
     public function index()
     {
         $data = $this->api->get('/home-stats');
+        // die(json_encode($data));
 
         if (!$data) {
             $data = (object) [
-                'activeProjects' => [],
-                'completedProjects' => [],
-                'pendingProjects' => [],
-                'totalTreesPlanted' => 0,
-                'totalDonors' => 0
+                'active_projects' => [],
+                'completed_projects' => [],
+                'pending_projects' => [],
+                'total_trees_planted' => 0,
+                'total_donors' => 0
             ];
         }
 
         return view('home', [
-            'activeProjects' => $data->activeProjects,
-            'completedProjects' => $data->completedProjects,
-            'pendingProjects' => $data->pendingProjects,
-            'totalTreesPlanted' => $data->totalTreesPlanted,
-            'totalDonors' => $data->totalDonors,
+            'activeProjects' => $data->active_projects,
+            'completedProjects' => $data->completed_projects,
+            'pendingProjects' => $data->pending_projects,
+            'totalTreesPlanted' => $data->total_trees_planted,
+            'totalDonors' => $data->total_donors,
         ]);
     }
 

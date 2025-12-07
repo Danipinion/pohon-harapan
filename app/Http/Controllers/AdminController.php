@@ -22,32 +22,85 @@ class AdminController extends Controller
 
     public function login(Request $request)
     {
-        $success = $this->api->login($request->email, $request->password);
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
 
-        if ($success) {
+        if ($this->api->login($request->email, $request->password)) {
             return redirect()->route('admin.dashboard');
         }
 
-        return back()->withErrors(['email' => 'Invalid credentials']);
+        return back()->with('error', 'Login gagal. Cek kredensial Anda.');
     }
 
     public function dashboard()
     {
-        // Middleware should check if Session::has('api_token')
-        $stats = $this->api->get('/admin/dashboard-stats');
-        return view('admin.dashboard', compact('stats'));
+        // Bisa request data statistik dashboard dari API jika ada
+        return view('admin.dashboard');
     }
 
+    // List Project
     public function projects()
     {
-        $projects = $this->api->get('/admin/projects');
-        return view('admin.projects.index', ['projects' => $projects['data'] ?? []]);
+        $response = $this->api->get('/admin/projects');
+        return view('admin.projects.index', ['projects' => $response->data ?? []]);
+    }
+
+    // Form Create
+    public function create()
+    {
+        return view('admin.projects.create');
+    }
+
+    // Proses Simpan Project Baru
+    public function store(Request $request)
+    {
+        // Kirim data ke API (Validation dilakukan di Backend juga, tapi baiknya validasi basic di sini)
+        $response = $this->api->post('/admin/projects', $request->all());
+
+        if (isset($response['project'])) {
+            return redirect()->route('admin.projects.index')->with('success', 'Project berhasil dibuat!');
+        }
+        return back()->with('error', 'Gagal membuat project.')->withInput();
+    }
+
+    // Form Edit
+    public function edit($id)
+    {
+        $response = $this->api->get("/admin/projects/{$id}");
+
+        return view('admin.projects.edit', ['project' => $response]);
+    }
+
+    // Proses Update
+    public function update(Request $request, $id)
+    {
+        $response = $this->api->put("/admin/projects/{$id}", $request->all());
+
+        if (isset($response['message'])) {
+            return redirect()->route('admin.projects.index')->with('success', 'Project berhasil diupdate!');
+        }
+        return back()->with('error', 'Gagal update project.');
+    }
+
+    // Proses Hapus (Soft Delete)
+    public function destroy($id)
+    {
+        $this->api->delete("/admin/projects/{$id}");
+        return redirect()->route('admin.projects.index')->with('success', 'Project berhasil dihapus.');
+    }
+
+    // Proses Tambah Update Progress
+    public function storeUpdate(Request $request, $id)
+    {
+        $this->api->post("/admin/projects/{$id}/updates", $request->all());
+        return back()->with('success', 'Kabar terbaru berhasil ditambahkan!');
     }
 
     public function logout()
     {
-        $this->api->post('/logout');
         Session::forget(['api_token', 'user']);
-        return redirect()->route('home');
+        return redirect()->route('login');
     }
 }

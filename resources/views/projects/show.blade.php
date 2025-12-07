@@ -81,7 +81,7 @@
                 <div class="px-8 lg:px-12 py-12 border-t border-gray-100">
                     <h2 class="text-2xl font-bold text-gray-900 mb-6">Tentang Proyek</h2>
                     <div class="prose prose-lg prose-green max-w-none text-gray-600">
-                        {!! $project->description !!}
+                        {!! $project->short_description !!}
                     </div>
                 </div>
 
