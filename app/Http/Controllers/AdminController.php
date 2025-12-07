@@ -17,7 +17,7 @@ class AdminController extends Controller
 
     public function loginForm()
     {
-        return view('admin.login');
+        return view('auth.login');
     }
 
     public function login(Request $request)
@@ -101,6 +101,6 @@ class AdminController extends Controller
     public function logout()
     {
         Session::forget(['api_token', 'user']);
-        return redirect()->route('login');
+        return redirect()->route('admin.login')->with('success', 'Anda telah logout.');
     }
 }

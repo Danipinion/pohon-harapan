@@ -7,7 +7,7 @@
         <div class="absolute inset-0 z-0">
             <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1920&q=80"
                 alt="Forest" class="h-full w-full object-cover opacity-40">
-            <div class="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-900/80 to-transparent"></div>
+            <div class="absolute inset-0 bg-linear-to-r from-slate-900 via-slate-900/80 to-transparent"></div>
         </div>
 
         <div class="relative z-10 container mx-auto px-6">

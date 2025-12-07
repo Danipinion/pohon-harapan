@@ -23,7 +23,7 @@
                 <div class="rounded-2xl overflow-hidden shadow-sm border border-slate-100 mb-8 aspect-video relative group">
                     <img src="{{ $project->image_url ?? 'https://placehold.co/800x450/e2e8f0/475569?text=Project+Image' }}"
                         alt="{{ $project->title }}" class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent opacity-60"></div>
+                    <div class="absolute inset-0 bg-linear-to-t from-slate-900/60 to-transparent opacity-60"></div>
                     <div class="absolute bottom-6 left-6 text-white">
                         <div
                             class="flex items-center gap-2 mb-2 text-emerald-300 font-medium uppercase tracking-wider text-sm">

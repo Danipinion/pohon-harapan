@@ -12,16 +12,19 @@ Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('/projects/random', [ProjectController::class, 'random'])->name('projects.random');
 Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projects.show');
+Route::get('/register', function () {
+    return view('auth.register');
+})->name('register');
 
 // Donation Routes
 Route::post('/donations', [DonationController::class, 'store'])->name('donations.store');
 
 // Admin Auth
 Route::get('/admin', function () {
-    return redirect()->to(route('login'));
+    return redirect()->to(route('admin.login'));
 })->name('admin.redirect');
 
-Route::get('/admin/login', [App\Http\Controllers\AdminController::class, 'loginForm'])->name('admin.login');
+Route::get('/login', [App\Http\Controllers\AdminController::class, 'loginForm'])->name('admin.login');
 Route::post('/admin/login', [App\Http\Controllers\AdminController::class, 'login'])->name('login');
 Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
 
