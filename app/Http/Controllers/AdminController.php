@@ -52,11 +52,16 @@ class AdminController extends Controller
     public function projects(Request $request)
     {
         $page = $request->input('page', 1);
-        $response = $this->api->get('/admin/projects', ['page' => $page]);
+        $search = $request->input('search'); // Ambil input search
+
+        // Kirim search ke Backend
+        $response = $this->api->get('/admin/projects', [
+            'page' => $page,
+            'search' => $search
+        ]);
 
         $projects = [];
 
-        // Konversi JSON Pagination Backend ke Paginator Frontend
         if (isset($response->data)) {
             $projects = new LengthAwarePaginator(
                 $response->data,
@@ -65,6 +70,11 @@ class AdminController extends Controller
                 $response->current_page,
                 ['path' => route('admin.projects.index')]
             );
+
+            // Penting: Tambahkan query string ke link pagination agar search tidak hilang saat pindah halaman
+            if ($search) {
+                $projects->appends(['search' => $search]);
+            }
         }
 
         return view('admin.projects.index', ['projects' => $projects]);
