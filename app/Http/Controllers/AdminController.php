@@ -36,8 +36,15 @@ class AdminController extends Controller
 
     public function dashboard()
     {
-        // Bisa request data statistik dashboard dari API jika ada
-        return view('admin.dashboard');
+        // Mengambil data statistik dari endpoint baru
+        $stats = $this->api->get('/admin/dashboard-stats');
+
+        // Fallback jika API error/kosong
+        $summary = $stats->summary ?? (object)['totalProjects' => 0, 'totalDonations' => 0, 'totalTrees' => 0, 'totalDonors' => 0];
+        $chartData = $stats->chart ?? [];
+        $recentActivity = $stats->recent_activity ?? [];
+
+        return view('admin.dashboard', compact('summary', 'chartData', 'recentActivity'));
     }
 
     // List Project

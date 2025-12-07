@@ -52,7 +52,7 @@
 
             <div>
                 <button type="button" onclick="alert('Fitur registrasi akan segera hadir!')"
-                    class="flex w-full justify-center rounded-md bg-emerald-600 px-3 py-2.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 transition-all hover:-translate-y-0.5">
+                    class="flex w-full justify-center rounded-md bg-emerald-600 px-3 py-2.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-emerald-500 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-emerald-600 transition-all hover:-translate-y-0.5">
                     Daftar Sekarang
                 </button>
             </div>
