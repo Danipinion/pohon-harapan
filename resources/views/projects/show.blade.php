@@ -163,53 +163,66 @@
                             </div>
                         </div>
 
-                        <form action="{{ route('donations.store') }}" method="POST">
-                            @csrf
-                            <input type="hidden" name="project_id" value="{{ $project->id }}">
+                        @if (Session::has('user'))
+                            {{-- TAMPILKAN FORM DONASI --}}
+                            <form action="{{ route('donations.store') }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="project_id" value="{{ $project->id }}">
 
-                            <label class="block text-sm font-bold text-slate-700 mb-2">Nominal Donasi</label>
-                            <div class="relative mb-4">
-                                <span class="absolute left-4 top-3.5 text-slate-400 font-semibold">Rp</span>
-                                <input type="number" name="amount" required min="10000" placeholder="0"
-                                    class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition-all outline-none"
-                                    oninput="document.getElementById('tree-count').innerText = Math.floor(this.value / {{ $project->cost_per_tree }})">
-                            </div>
+                                {{-- Auto-fill user data (readonly) --}}
+                                <div class="space-y-3 mb-6">
+                                    <div
+                                        class="bg-emerald-50 p-3 rounded-lg border border-emerald-100 flex items-center gap-3">
+                                        <div
+                                            class="w-8 h-8 rounded-full bg-emerald-200 flex items-center justify-center text-emerald-700 font-bold">
+                                            {{ substr(Session::get('user')['name'], 0, 1) }}
+                                        </div>
+                                        <div>
+                                            <p class="text-xs text-emerald-600 font-medium">Masuk sebagai:</p>
+                                            <p class="text-sm font-bold text-emerald-900">
+                                                {{ Session::get('user')['name'] }}</p>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" name="name" value="{{ Session::get('user')['name'] }}">
+                                    <input type="hidden" name="email" value="{{ Session::get('user')['email'] }}">
+                                </div>
 
+                                {{-- Input Nominal (Kode yang sudah ada) --}}
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Nominal Donasi</label>
+                                {{-- ... sisa form input nominal ... --}}
+
+                                <button type="submit"
+                                    class="w-full bg-emerald-600 text-white font-bold py-4 rounded-xl shadow-lg ...">
+                                    Donasi Sekarang
+                                </button>
+                            </form>
+                        @else
+                            {{-- TAMPILKAN CTA LOGIN --}}
                             <div
-                                class="bg-emerald-50 border border-emerald-100 rounded-lg p-3 flex items-center gap-3 mb-6">
+                                class="text-center py-8 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">
                                 <div
-                                    class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold text-sm">
-                                    🌲
+                                    class="w-12 h-12 bg-slate-200 text-slate-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
                                 </div>
-                                <div class="text-sm text-emerald-800">
-                                    <span class="font-bold" id="tree-count">0</span> Pohon akan ditanam
-                                    <span class="block text-xs text-emerald-600 opacity-80">(@ Rp
-                                        {{ number_format($project->cost_per_tree) }}/pohon)</span>
+                                <h3 class="font-bold text-slate-800 mb-2">Akses Donasi Terbatas</h3>
+                                <p class="text-sm text-slate-500 mb-6">Silakan masuk atau daftar terlebih dahulu untuk
+                                    mulai berdonasi dan melacak jejak kebaikan Anda.</p>
+
+                                <div class="space-y-3">
+                                    <a href="{{ route('login') }}"
+                                        class="block w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition-colors">
+                                        Masuk Akun
+                                    </a>
+                                    <a href="{{ route('register') }}"
+                                        class="block w-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold py-3 rounded-xl transition-colors">
+                                        Daftar Donatur
+                                    </a>
                                 </div>
                             </div>
-
-                            <div class="space-y-3 mb-6">
-                                <div>
-                                    <label
-                                        class="block text-xs font-semibold text-slate-600 mb-1 uppercase tracking-wide">Nama
-                                        Anda</label>
-                                    <input type="text" name="name" required
-                                        class="w-full px-4 py-2 text-sm border border-slate-200 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 outline-none">
-                                </div>
-                                <div>
-                                    <label
-                                        class="block text-xs font-semibold text-slate-600 mb-1 uppercase tracking-wide">Email</label>
-                                    <input type="email" name="email" required
-                                        class="w-full px-4 py-2 text-sm border border-slate-200 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 outline-none">
-                                </div>
-                            </div>
-
-                            <button type="submit"
-                                class="w-full bg-emerald-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-emerald-200 hover:bg-emerald-500 hover:shadow-emerald-300 hover:-translate-y-1 transition-all duration-300">
-                                Donasi Sekarang
-                            </button>
-                            <p class="text-xs text-center text-slate-400 mt-3">Pembayaran aman & transparan.</p>
-                        </form>
+                        @endif
                     </div>
 
                     {{-- Top Donors --}}

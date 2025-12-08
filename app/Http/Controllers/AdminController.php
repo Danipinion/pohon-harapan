@@ -16,23 +16,18 @@ class AdminController extends Controller
         $this->api = $api;
     }
 
-    public function loginForm()
+    public function users()
     {
-        return view('auth.login');
+        // Ambil list pending users
+        $users = $this->api->get('/admin/users/pending');
+        // die(var_dump($users));
+        return view('admin.users.index', ['users' => $users ?? []]);
     }
 
-    public function login(Request $request)
+    public function verifyUser($id)
     {
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
-
-        if ($this->api->login($request->email, $request->password)) {
-            return redirect()->route('admin.dashboard');
-        }
-
-        return back()->with('error', 'Login gagal. Cek kredensial Anda.');
+        $this->api->put("/admin/users/{$id}/verify");
+        return back()->with('success', 'User berhasil diverifikasi!');
     }
 
     public function dashboard()

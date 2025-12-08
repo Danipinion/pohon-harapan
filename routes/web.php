@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProjectController;
@@ -16,6 +17,10 @@ Route::get('/register', function () {
     return view('auth.register');
 })->name('register');
 
+Route::get('/dashboard', function () {
+    return "Halaman Dashboard User (Segera Hadir)";
+})->name('user.dashboard');
+
 // Donation Routes
 Route::post('/donations', [DonationController::class, 'store'])->name('donations.store');
 
@@ -24,9 +29,12 @@ Route::get('/admin', function () {
     return redirect()->to(route('admin.login'));
 })->name('admin.redirect');
 
-Route::get('/login', [App\Http\Controllers\AdminController::class, 'loginForm'])->name('admin.login');
-Route::post('/admin/login', [App\Http\Controllers\AdminController::class, 'login'])->name('login');
-Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
+Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
+Route::post('/register', [AuthController::class, 'register']);
+
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Admin Protected Routes (Create a simple middleware to check session token)
 Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'ensure.api.token'], function () {
@@ -42,4 +50,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'ensure.api
 
     // Update Progress Project
     Route::post('/projects/{id}/updates', [AdminController::class, 'storeUpdate'])->name('projects.add-update');
+
+    // User Management
+    Route::get('/users', [AdminController::class, 'users'])->name('users.index');
+    Route::post('/users/{id}/verify', [AdminController::class, 'verifyUser'])->name('users.verify');
 });

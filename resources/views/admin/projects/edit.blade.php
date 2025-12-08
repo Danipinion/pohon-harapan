@@ -33,7 +33,7 @@
 </head>
 
 @section('content')
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
 
         {{-- KOLOM KIRI: Form Edit Data Proyek --}}
         <div class="xl:col-span-2 space-y-6">
@@ -47,7 +47,6 @@
                         <i data-lucide="edit" class="w-5 h-5 text-emerald-600"></i>
                         Informasi Kampanye
                     </h3>
-                    <span class="text-xs text-slate-400">Gambar tidak dapat diubah</span>
                 </div>
 
                 <div class="space-y-5">
@@ -138,7 +137,7 @@
         </div>
 
         {{-- KOLOM KANAN: Update Progress / Kabar Terbaru --}}
-        <div class="xl:col-span-1 space-y-6">
+        <div class="xl:col-span-2 space-y-6">
 
             {{-- Form Tambah Kabar --}}
             <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 sticky top-6">

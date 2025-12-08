@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\PohonHarapanApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Session;
 
 class ProjectController extends Controller
 {
@@ -47,6 +48,7 @@ class ProjectController extends Controller
         if (!$data) {
             abort(404);
         }
+        // die(var_dump(Session::get('user')));
 
         return view('projects.show', [
             'project' => $data->project,
