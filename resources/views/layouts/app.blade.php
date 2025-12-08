@@ -55,8 +55,7 @@
                     class="text-sm font-medium text-gray-600 hover:text-green-600 transition-colors">Beranda</a>
                 <a href="{{ route('projects.index') }}"
                     class="text-sm font-medium text-gray-600 hover:text-green-600 transition-colors">Proyek</a>
-                <a href="{{ route('about') }}"
-                    class="text-sm font-medium text-gray-600 hover:text-green-600 transition-colors">Tentang Kami</a>
+
             </div>
 
             {{-- Menu Kanan (Auth) --}}
@@ -76,7 +75,8 @@
                                 {{ substr(session('user')['name'], 0, 1) }}
                             </div>
                             <svg class="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors"
-                                :class="{ 'rotate-180': open }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                :class="{ 'rotate-180': open }" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M19 9l-7 7-7-7" />
                             </svg>
@@ -174,14 +174,6 @@
                         Platform untuk restorasi hutan dan penghijauan kembali Indonesia. Transparan,
                         terpercaya, dan berdampak nyata.
                     </p>
-                </div>
-                <div>
-                    <h4 class="text-white font-semibold mb-6">Tentang</h4>
-                    <ul class="space-y-4 text-sm">
-                        <li><a href="#" class="hover:text-emerald-400 transition-colors">Cerita Kami</a></li>
-                        <li><a href="#" class="hover:text-emerald-400 transition-colors">Transparansi</a></li>
-                        <li><a href="#" class="hover:text-emerald-400 transition-colors">Karir</a></li>
-                    </ul>
                 </div>
                 <div>
                     <h4 class="text-white font-semibold mb-6">Dukungan</h4>

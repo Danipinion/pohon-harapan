@@ -17,29 +17,31 @@ class DonationController extends Controller
 
     public function store(Request $request)
     {
-        // 1. Validate Input (Frontend Validation)
+        // die(var_dump($request->payment_proof)); // Test line to ensure route is reachable
         $request->validate([
             'project_id' => 'required',
-            'amount' => 'required|numeric|min:10000',
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
+            'amount' => 'required|numeric',
+            'tree_quantity' => 'required|numeric',
+            'payment_proof' => 'required|image|max:2048',
         ]);
 
-        // 2. Send Data to Backend API
-        $response = $this->api->post('/donations', [
-            'project_id' => $request->project_id,
-            'amount' => $request->amount,
-            'name' => $request->name,
-            'email' => $request->email,
-        ]);
 
-        // 3. Handle API Response
-        if (isset($response['id'])) {
-            return redirect()->route('donations.instructions', $response['id'])
-                ->with('success', 'Donasi berhasil dibuat. Silakan selesaikan pembayaran.');
+        // Gunakan postMultipart yang sudah kita buat sebelumnya
+        $response = $this->api->postMultipart(
+            '/donations',
+            $request->except('payment_proof'),
+            ['payment_proof' => $request->file('payment_proof')]
+        );
+
+
+        if (isset($response['message']) && !isset($response['errors'])) {
+            return redirect()->route('user.dashboard')
+                ->with('success', 'Donasi berhasil dikirim! Silakan pantau status di dashboard.');
         }
 
-        return back()->with('error', 'Gagal memproses donasi. Silakan coba lagi.')->withInput();
+        // Handle error message khusus dari backend (misal: pending transaction)
+        $errorMsg = $response['message'] ?? 'Gagal memproses donasi.';
+        return back()->with('error', $errorMsg)->withInput();
     }
 
     public function instructions($id)

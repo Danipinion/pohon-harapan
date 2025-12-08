@@ -164,38 +164,93 @@
                         </div>
 
                         @if (Session::has('user'))
-                            {{-- TAMPILKAN FORM DONASI --}}
-                            <form action="{{ route('donations.store') }}" method="POST">
-                                @csrf
-                                <input type="hidden" name="project_id" value="{{ $project->id }}">
-
-                                {{-- Auto-fill user data (readonly) --}}
-                                <div class="space-y-3 mb-6">
+                            @if ($hasPendingDonation)
+                                {{-- ALERT: JIKA ADA DONASI PENDING --}}
+                                <div class="bg-amber-50 border border-amber-200 rounded-xl p-6 text-center">
                                     <div
-                                        class="bg-emerald-50 p-3 rounded-lg border border-emerald-100 flex items-center gap-3">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-emerald-200 flex items-center justify-center text-emerald-700 font-bold">
-                                            {{ substr(Session::get('user')['name'], 0, 1) }}
-                                        </div>
-                                        <div>
-                                            <p class="text-xs text-emerald-600 font-medium">Masuk sebagai:</p>
-                                            <p class="text-sm font-bold text-emerald-900">
-                                                {{ Session::get('user')['name'] }}</p>
-                                        </div>
+                                        class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
                                     </div>
-                                    <input type="hidden" name="name" value="{{ Session::get('user')['name'] }}">
-                                    <input type="hidden" name="email" value="{{ Session::get('user')['email'] }}">
+                                    <h3 class="font-bold text-amber-800 mb-2">Donasi Sedang Diproses</h3>
+                                    <p class="text-sm text-amber-700 mb-4">
+                                        Anda memiliki donasi yang belum diverifikasi admin untuk proyek ini.
+                                        Mohon tunggu hingga proses selesai sebelum melakukan donasi baru di sini.
+                                    </p>
+                                    <a href="{{ route('user.dashboard') }}"
+                                        class="text-sm font-bold text-amber-900 underline">Cek Dashboard Saya</a>
                                 </div>
+                            @else
+                                {{-- FORM DONASI AKTIF (Calculator) --}}
+                                <div class="bg-white rounded-2xl shadow-lg border border-emerald-100 p-6"
+                                    x-data="{
+                                        price: {{ $project->cost_per_tree }},
+                                        trees: 1,
+                                        amount: {{ $project->cost_per_tree }},
+                                        updateAmount() { this.amount = this.trees * this.price },
+                                        updateTrees() { this.trees = Math.floor(this.amount / this.price) }
+                                    }">
 
-                                {{-- Input Nominal (Kode yang sudah ada) --}}
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Nominal Donasi</label>
-                                {{-- ... sisa form input nominal ... --}}
+                                    <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                        <svg class="w-5 h-5 text-emerald-500" fill="none" viewBox="0 0 24 24"
+                                            stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                        </svg>
+                                        Mulai Donasi
+                                    </h3>
 
-                                <button type="submit"
-                                    class="w-full bg-emerald-600 text-white font-bold py-4 rounded-xl shadow-lg ...">
-                                    Donasi Sekarang
-                                </button>
-                            </form>
+                                    <form action="{{ route('donations.store') }}" method="POST"
+                                        enctype="multipart/form-data" class="space-y-5">
+                                        @csrf
+                                        <input type="hidden" name="project_id" value="{{ $project->id }}">
+
+                                        {{-- Input Kalkulator --}}
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Jumlah
+                                                    Pohon</label>
+                                                <div class="relative">
+                                                    <input type="number" name="tree_quantity" x-model="trees"
+                                                        @input="updateAmount()" min="1" required
+                                                        class="w-full pl-3 pr-8 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-emerald-700">
+                                                    <span
+                                                        class="absolute right-3 top-2 text-xs text-slate-400 font-bold mt-0.5">Pcs</span>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Total
+                                                    Rupiah</label>
+                                                <div class="relative">
+                                                    <span
+                                                        class="absolute left-3 top-2 text-xs text-slate-400 font-bold mt-0.5">Rp</span>
+                                                    <input type="number" name="amount" x-model="amount"
+                                                        @input="updateTrees()" min="{{ $project->cost_per_tree }}"
+                                                        required
+                                                        class="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-slate-700">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {{-- Upload Bukti --}}
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Bukti
+                                                Transfer</label>
+                                            <input type="file" name="payment_proof" accept="image/*" required
+                                                class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer border border-slate-200 rounded-lg">
+                                            <p class="text-[10px] text-slate-400 mt-1">Format: JPG/PNG. Pastikan nominal
+                                                sesuai.</p>
+                                        </div>
+
+                                        <button type="submit"
+                                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition-all shadow-md">
+                                            Kirim Donasi
+                                        </button>
+                                    </form>
+                                </div>
+                            @endif
                         @else
                             {{-- TAMPILKAN CTA LOGIN --}}
                             <div

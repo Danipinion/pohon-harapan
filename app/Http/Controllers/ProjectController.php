@@ -44,11 +44,24 @@ class ProjectController extends Controller
     public function show($slug)
     {
         $data = $this->api->get("/projects/{$slug}");
+        if (!$data) abort(404);
 
-        if (!$data) {
-            abort(404);
+        // Cek Status Pending (Logic Frontend)
+        $hasPendingDonation = false;
+
+        if (session('user')) {
+            // Kita ambil history donasi user untuk cek
+            $myDonations = $this->api->get('/my-donations');
+
+            if (isset($myDonations->data)) {
+                foreach ($myDonations->data as $donation) {
+                    if ($donation->project_id == $data->project->id && $donation->status == 'pending') {
+                        $hasPendingDonation = true;
+                        break;
+                    }
+                }
+            }
         }
-        // die(var_dump(Session::get('user')));
 
         return view('projects.show', [
             'project' => $data->project,
@@ -56,18 +69,8 @@ class ProjectController extends Controller
             'co2AbsorptionPerYear' => $data->co2AbsorptionPerYear ?? 0,
             'progressPercentage' => $data->progressPercentage ?? 0,
             'topDonors' => $data->topDonors ?? [],
-            'updates' => $data->project->project_updates ?? []
+            'updates' => $data->project->project_updates ?? [],
+            'hasPendingDonation' => $hasPendingDonation,
         ]);
-    }
-
-    public function random()
-    {
-        $response = $this->api->get('/projects/random');
-
-        if (isset($response->project)) {
-            return redirect()->route('projects.show', $response->project->slug);
-        }
-
-        return redirect()->route('projects.index')->with('error', 'Belum ada proyek aktif saat ini.');
     }
 }

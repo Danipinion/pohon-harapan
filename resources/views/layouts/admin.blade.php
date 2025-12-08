@@ -59,6 +59,11 @@
                     {{-- Opsional: Badge Jumlah User Pending --}}
                     {{-- <span class="ml-auto bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">New</span> --}}
                 </a>
+                <a href="{{ route('admin.donations.index') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg transition-all {{ request()->routeIs('admin.donations.*') ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-900/50' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span class="font-medium">Verifikasi Donasi</span>
+                </a>
                 {{-- Tambahkan menu lain di sini --}}
             </nav>
 

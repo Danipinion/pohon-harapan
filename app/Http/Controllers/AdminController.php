@@ -143,4 +143,42 @@ class AdminController extends Controller
         Session::forget(['api_token', 'user']);
         return redirect()->route('admin.login')->with('success', 'Anda telah logout.');
     }
+
+    public function donations(Request $request)
+    {
+        $page = $request->input('page', 1);
+
+        // Panggil endpoint backend: indexDonations
+        // Pastikan route backend: Route::get('donations', [ApiAdminController::class, 'indexDonations']);
+        $response = $this->api->get('/admin/donations', ['page' => $page]);
+
+        $donations = [];
+        if (isset($response->data)) {
+            $donations = new LengthAwarePaginator(
+                $response->data,
+                $response->total,
+                $response->per_page,
+                $response->current_page,
+                ['path' => route('admin.donations.index')]
+            );
+        }
+
+        return view('admin.donations.index', ['donations' => $donations]);
+    }
+
+    // Proses Verifikasi (Terima/Tolak)
+    public function updateDonationStatus(Request $request, $id)
+    {
+        // $request->status akan bernilai 'paid' atau 'rejected'
+        // $request->admin_notes (optional, jika rejected)
+
+        $response = $this->api->put("/admin/donations/{$id}/status", $request->all());
+
+        if (isset($response['message'])) {
+            $statusMsg = $request->status == 'paid' ? 'diterima' : 'ditolak';
+            return back()->with('success', "Donasi berhasil {$statusMsg}.");
+        }
+
+        return back()->with('error', 'Gagal memperbarui status donasi.');
+    }
 }

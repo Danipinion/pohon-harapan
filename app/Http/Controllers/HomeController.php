@@ -40,6 +40,12 @@ class HomeController extends Controller
         ]);
     }
 
+    public function userDashboard()
+    {
+        $donations = $this->api->get('/my-donations');
+        return view('user.dashboard', ['donations' => $donations->data ?? []]);
+    }
+
     public function about()
     {
         return view('about');
